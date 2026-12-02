@@ -1,0 +1,80 @@
+# При всяко извикване на метода use_spell() героят, който използва магията, изразходва 15 MP.
+# След всеки 4 рунда героят възстановява 10% от оставащата си мана.
+# Методът use_spell() трябва да нанася случайно количество щети между 1 и 20.
+
+import random
+
+class Character:
+    def __init__(self, name, health, mana):
+        self.name = name
+        self.health = health
+        self.mana = mana
+
+    def take_damage(self, damage):
+        self.health -= damage
+
+    def heal(self):
+        self.health += random.randint(1, 20)
+    # Променяме атаката, така, че да подаваме щетите ако използваме умения като use_shield
+    def attack(self, target, damage:float|int = 0):
+        if damage:
+            target.take_damage(damage)
+        else:
+            target.take_damage(random.randint(1, 20))
+
+    def is_alive(self):
+        return self.health > 0
+
+class Soldier(Character):
+    # Щитът ще намали стоиността на щетите които ще поеме героят.
+    def use_shield(self):
+        return random.randint(1, 20) - 0.2
+
+class Muse(Character):
+    def __init__(self, name, health, mana):
+        super().__init__(name, health, mana)
+
+    def use_spell(self, target):
+        if self.mana >= 15:
+            self.mana -= 15
+
+        self.attack(target)
+
+    def restore_mana(self):
+        if self.mana != 0:
+            self.mana *= 0.10
+
+john = Soldier('John', 100, 100)
+alex = Muse('Alex', 100, 100)
+
+round_number = 1
+
+while john.is_alive() and alex.is_alive():
+    print('Round ' + str(round_number))
+
+    # Всеки 4 рунда се възстановява маната
+    if round_number % 4 == 0 and isinstance(alex, Muse):
+        alex.restore_mana()
+
+    if isinstance(john, Soldier):
+        # Атакуваме героя alex, но намаляваме щетите които ще му нанесем
+        damage_reduction = john.use_shield()
+
+        john.attack(alex, damage_reduction)
+
+    if isinstance(alex, Muse):
+        # Атакуваме героя alex, но намаляваме щетите които ще му нанесем
+        alex.use_spell(john)
+
+    if alex.is_alive():
+        alex.attack(john)
+
+    round_number += 1
+
+
+print('Winner is')
+
+if john.is_alive():
+    print('John')
+elif alex.is_alive():
+    print('Alex')
