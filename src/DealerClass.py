@@ -1,12 +1,12 @@
 import random
-from .src.CharacterClass import CharacterClass
+from .CharacterClass import CharacterClass
 
 class DealerClass(CharacterClass):
     def __init__(self, name, health, mana):
         super().__init__(name, health, mana)
-    def use_gun(self,target):
-        damege = target.health * 0.55
-        self.attack(target, damege)
+    def use_gun(self, target):
+        damage = target.health * 0.55
+        self.attack(target, damage)
         if random.randint(1, 5) == 1:
             return 2
         return 0

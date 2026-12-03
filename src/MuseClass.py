@@ -1,4 +1,4 @@
-from .CharacterClass import CharacterClass
+from CharacterClass import CharacterClass
 
 class MuseClass(CharacterClass):
     def __init__(self, name, health, mana):
